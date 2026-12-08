@@ -126,8 +126,9 @@ cd backend
 pip install pyinstaller zstandard
 ./build_backend.ps1            # -> dist-backend/agentbridge-backend.exe
 
-# 2. 复制到 Tauri 资源目录
-copy ../dist-backend/agentbridge-backend.exe ../src-tauri/binaries/
+# 2. 复制 onedir sidecar 到 Tauri 资源目录
+New-Item -ItemType Directory -Force ../src-tauri/binaries/agentbridge-backend | Out-Null
+copy ../dist-backend/agentbridge-backend/* ../src-tauri/binaries/agentbridge-backend/ -Recurse
 
 # 3. 桌面程序
 cd ..
