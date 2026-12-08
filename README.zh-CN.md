@@ -85,8 +85,9 @@ DeepSeek 执行）。现有界面只展示碎片：监督方看到 task_id，执
 
 * **DSH**（0.2.x）：`sessions/<project>/<session>/session.v4.jsonl.zstd`
   （多帧 zstd JSONL，包含逐请求 usage、工具调用与结果）；
-* **Codex**：`sessions/YYYY/MM/DD/rollout-*.jsonl`（`response_item`、
-  `custom_tool_call`、`token_usage_record`）；
+* **Codex**（v26+）：`thread_history_1.sqlite` 分页历史（`thread_turns`、
+  `thread_items`）加 `state_5.sqlite` 线程元数据；监督者的派单与验收调用从
+  `mcpToolCall` 的参数中读取。旧版 `sessions/YYYY/MM/DD/rollout-*.jsonl` 仍受支持。
 * **AgentBridge（可选）**：`runtime/bridge.sqlite3` 以 `mode=ro` 只读打开，
   以及其实时 NDJSON 执行日志；
 * **本地计算（可选）**：用户配置的输出目录，包含 `seed_*/training.json` 与
@@ -159,7 +160,8 @@ npm run tauri build            # NSIS 安装器 + 发行 exe
 来源。未知不会显示成 0。
 
 **为什么旧任务显示"Codex 会话未命中"？** 指令来自任务记录（objective / 修订历史），
-但原始 Codex rollout 可能已被清理。来源说明会明确标注。
+但原始 Codex rollout 可能已被清理——或者那个 Codex 回合仍在进行中，因为 Codex 在回合
+结束时才持久化条目。来源说明会明确标注。
 
 **能控制我的 Agent 吗？** 不能，对任何 Agent 都没有写入路径。
 

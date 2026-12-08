@@ -147,6 +147,12 @@ def reset_cache() -> None:
     with _LOCK:
         _STATE.clear()
         _STATE.update({"by_path": {}, "loaded": False, "scan_ms": 0.0})
+    try:
+        from . import codex_history
+
+        codex_history.reset_cache()
+    except Exception:  # noqa: BLE001 - optional store
+        pass
 
 
 def _discover() -> list[Path]:
@@ -189,17 +195,43 @@ def scan(force: bool = False) -> list[dict]:
         _STATE["scan_ms"] = round((time.time() - started) * 1000, 1)
         save_json_atomic(_CACHE_FILE, {"version": _CACHE_VERSION, "by_path": by_path})
         recs = sorted(by_path.values(), key=lambda r: r.get("created_ms") or 0, reverse=True)
-        return recs
+    return _merge_history(recs, force)
+
+
+def _merge_history(rollouts: list[dict], force: bool) -> list[dict]:
+    """Merge the paginated Codex history (v26+) with the legacy rollout records."""
+    try:
+        from . import codex_history
+
+        history = codex_history.scan(force=force)
+    except Exception:  # noqa: BLE001 - the optional store must never break the scan
+        history = []
+    if not history:
+        return rollouts
+    merged = list(rollouts) + list(history)
+    merged.sort(key=lambda r: r.get("created_ms") or 0, reverse=True)
+    return merged
 
 
 def summary() -> dict:
     recs = scan()
+    rollouts = [r for r in recs if r.get("source") != "codex-history"]
+    history = [r for r in recs if r.get("source") == "codex-history"]
     calls = [c for r in recs for c in r.get("calls") or []]
+    try:
+        from . import codex_history
+
+        history_summary = codex_history.summary(history)
+    except Exception:  # noqa: BLE001
+        history_summary = {}
     return {
-        "rollouts": len(recs),
+        "rollouts": len(rollouts),
         "mcp_calls": len(calls),
         "with_task_id": sum(1 for c in calls if c.get("task_id")),
+        "history_threads": len(history),
+        "history_calls": sum(len(r.get("calls") or []) for r in history),
         "scan_ms": _STATE["scan_ms"],
         "root": str(sessions_root()),
+        "history": history_summary,
         "errors": [f"{Path(r['path']).name}: {r['parse_error']}" for r in recs if r.get("parse_error")][:10],
     }

@@ -75,6 +75,8 @@ def build(task: dict, codex_records: list[dict], dsh_session: dict | None, event
             elif tool == "review_task":
                 title = f"Codex → MCP review_task（{call.get('decision') or '?'}）"
                 detail = "审核决定经 MCP 回写 AgentBridge"
+                if call.get("findings"):
+                    detail += f"；findings={clip(call['findings'], 260)}"
             else:
                 title = f"Codex → MCP {tool}"
                 detail = ""
@@ -85,7 +87,11 @@ def build(task: dict, codex_records: list[dict], dsh_session: dict | None, event
                     "detail": detail,
                     "confidence": "exact",
                     "basis": f"调用参数含 task_id={tid}",
-                    "source": f"Codex 会话 {rec.get('id')}",
+                    "source": (
+                        "Codex 线程（sqlite 历史）"
+                        if rec.get("source") == "codex-history"
+                        else f"Codex 会话 {rec.get('id')}"
+                    ),
                     "path": rec.get("path"),
                 }
             )
@@ -94,7 +100,9 @@ def build(task: dict, codex_records: list[dict], dsh_session: dict | None, event
             "stage": "codex",
             "label": "Codex 指令与 MCP 调用",
             "state": "ok" if codex_items else "missing",
-            "note": None if codex_items else "Codex 本地会话中未找到该 task_id 的 MCP 调用；可能来自其他客户端或会话已被压缩",
+            "note": None
+            if codex_items
+            else "Codex 本地记录中未找到该 task_id 的 MCP 调用；若该 Codex 回合仍在进行，需等回合结束后才会写入历史库",
             "items": sorted(codex_items, key=lambda i: i.get("at") or 0),
         }
     )

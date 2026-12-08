@@ -223,6 +223,23 @@ def _codex_files(root: Path) -> int:
         return 0
 
 
+def _codex_history_threads(path: Path) -> int:
+    """Thread count of the paginated Codex history (cheap read-only query)."""
+    if not path.exists():
+        return 0
+    try:
+        import sqlite3
+
+        conn = sqlite3.connect(f"file:{path.as_posix()}?mode=ro", uri=True, timeout=3)
+        try:
+            conn.execute("pragma query_only = ON")
+            return int(conn.execute("select count(distinct thread_id) from thread_turns").fetchone()[0])
+        finally:
+            conn.close()
+    except Exception:  # noqa: BLE001 - optional store
+        return 0
+
+
 def _dir_mtime(path: Path) -> int | None:
     try:
         return int(path.stat().st_mtime * 1000)
@@ -234,25 +251,36 @@ def discover() -> dict:
     sources = {}
 
     codex_root = codex_home() / "sessions"
-    if not codex_root.exists():
+    jsonl_count = _codex_files(codex_root) if codex_root.exists() else 0
+    history_db = codex_home() / "thread_history_1.sqlite"
+    history_threads = _codex_history_threads(history_db)
+    if jsonl_count or history_threads:
+        detail_parts = []
+        if history_threads:
+            detail_parts.append(f"{history_threads} 个线程（sqlite 历史库）")
+        if jsonl_count:
+            detail_parts.append(f"{jsonl_count} 个 rollout 会话")
+        primary = history_db if history_threads else codex_root
+        sources["codex"] = {
+            "id": "codex",
+            "label": "Codex",
+            "status": "connected",
+            "path": str(primary),
+            "detail": " · ".join(detail_parts),
+            "sessions": jsonl_count,
+            "threads": history_threads,
+            "history": str(history_db) if history_db.exists() else None,
+            "last_modified": _dir_mtime(primary),
+        }
+    else:
         sources["codex"] = {
             "id": "codex",
             "label": "Codex",
             "status": "unconfigured" if not codex_home().exists() else "missing",
-            "path": str(codex_root),
-            "detail": "未找到 sessions 目录",
+            "path": str(history_db if codex_home().exists() else codex_root),
+            "detail": "未找到 sessions 目录或 Codex 历史库",
             "sessions": 0,
-        }
-    else:
-        count = _codex_files(codex_root)
-        sources["codex"] = {
-            "id": "codex",
-            "label": "Codex",
-            "status": "connected" if count else "empty",
-            "path": str(codex_root),
-            "detail": f"{count} 个 rollout 会话" if count else "目录存在但没有会话",
-            "sessions": count,
-            "last_modified": _dir_mtime(codex_root),
+            "threads": 0,
         }
 
     dsh_root = dsh_home() / "sessions"

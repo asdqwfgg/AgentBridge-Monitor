@@ -3,6 +3,34 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses SemVer.
 
+## [2.2.0] — 2026-12-08
+
+Codex v26 moved supervisor conversations from rollout JSONL files into a paginated
+SQLite history. The Codex adapter now reads that store, so the "who dispatched the
+task / how the supervisor reviewed it" stage is populated again.
+
+### Added
+- `codex_history` adapter: reads `thread_history_1.sqlite` (`thread_turns`,
+  `thread_items`) plus `state_5.sqlite` thread metadata with `mode=ro` and
+  `PRAGMA query_only`. Records are cached by database size/mtime, so the ~2 s first
+  scan does not repeat on every refresh.
+- `mcpToolCall` extraction for the delegation MCP server (`submit_task`,
+  `review_task`, `resume_task`, `cancel_task`, …): `task_id`, `stage`, `decision`,
+  `objective` and review `findings`.
+- `codex.summary()` now reports `history_threads`, `history_calls` and a nested
+  `history` block next to the legacy rollout counters.
+- Data-source discovery reports the Codex history database, its thread count and
+  the combined detail line; `sessions` still counts legacy rollouts.
+
+### Changed
+- The chain's review step shows a findings excerpt next to the verdict.
+- The chain's "Codex stage missing" note explains that an in-progress Codex turn is
+  persisted only when the turn completes.
+
+### Compatibility
+- Legacy `sessions/YYYY/MM/DD/rollout-*.jsonl` parsing is unchanged; both stores are
+  merged, and a missing history database degrades to the previous behaviour.
+
 ## [2.1.1] — 2026-12-08
 
 Patch release fixing the task timeline endpoint on real bridge data.

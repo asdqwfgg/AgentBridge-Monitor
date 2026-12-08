@@ -94,8 +94,10 @@ written.
 
 * **DSH** (`0.2.x`): `sessions/<project>/<session>/session.v4.jsonl.zstd`
   (multi-frame zstd JSONL; per-request usage, tool calls and results).
-* **Codex**: `sessions/YYYY/MM/DD/rollout-*.jsonl`
-  (`response_item`, `custom_tool_call`, `token_usage_record`).
+* **Codex** (`v26+`): `thread_history_1.sqlite` paginated history
+  (`thread_turns`, `thread_items`) plus `state_5.sqlite` thread metadata — the
+  supervisor's dispatch and review calls are read from `mcpToolCall` arguments.
+  Legacy `sessions/YYYY/MM/DD/rollout-*.jsonl` is still supported.
 * **AgentBridge (optional)**: SQLite `runtime/bridge.sqlite3` read with
   `mode=ro`, plus its NDJSON attempt logs for live execution.
 * **Compute (optional)**: a user-configured output root containing `seed_*`
@@ -188,7 +190,8 @@ Unknown is never replaced with zero.
 
 **Why “Codex session not matched” for an old task?** The instruction is taken
 from the task record (objective / revision history), but the original Codex
-rollout may have been pruned. The provenance line says so.
+rollout may have been pruned — or the Codex turn was still running, because Codex
+persists turn items when the turn completes. The provenance line says so.
 
 **Can it control my agents?** No. There is no write path to any agent.
 
