@@ -6,4 +6,4 @@ research output tree. It never writes to any of them, never starts an agent and
 never calls an LLM.
 """
 
-__version__ = "2.1.0"
+__version__ = "2.1.1"

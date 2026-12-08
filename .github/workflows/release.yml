@@ -48,7 +48,29 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: "AgentBridge Monitor v__VERSION__"
-          releaseBody: "See CHANGELOG.md in the repository. Windows x64, unsigned build."
+          releaseBody: |
+            **AgentBridge Monitor** — a local-first, read-only desktop observer for Codex × DeepSeek
+            coding-agent collaboration (Windows x64).
+
+            ### Install
+            1. `AgentBridge.Monitor_*_x64-setup.exe` — NSIS installer. The Python data service is
+               bundled as a sidecar; no separate Python installation is required.
+            2. `AgentBridge-Monitor_*_x64-portable.zip` — unpack anywhere and run
+               `AgentBridge Monitor.exe`.
+            3. `SHA256SUMS.txt` — verify both downloads:
+               `sha256sum -c SHA256SUMS.txt` (Git Bash) or `Get-FileHash <file> -Algorithm SHA256`.
+
+            ### First run
+            The wizard discovers Codex rollouts, DSH `session.v4` sessions and an optional
+            AgentBridge SQLite/NDJSON collaboration source, or starts in demo mode with synthetic
+            data. See `docs/DATA_SOURCES.md`, `docs/PRIVACY.md` and `docs/BUILD.md`.
+
+            ### Requirements and notes
+            - Windows 10/11 x64; no Python required.
+            - Binaries are unsigned, so SmartScreen may warn on first launch.
+            - Read-only: the app never writes to your agent data. The local data service binds to
+              127.0.0.1 and requires a per-session token.
+            - Changelog: [CHANGELOG.md](https://github.com/asdqwfgg/AgentBridge-Monitor/blob/main/CHANGELOG.md)
           releaseDraft: false
           prerelease: false
           args: --bundles nsis

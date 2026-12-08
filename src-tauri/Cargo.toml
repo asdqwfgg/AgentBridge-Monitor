@@ -1,6 +1,6 @@
 [package]
 name = "agentbridge-monitor"
-version = "2.1.0"
+version = "2.1.1"
 description = "Local-first read-only observer for Codex x DeepSeek collaboration"
 authors = ["AgentBridge Monitor contributors"]
 edition = "2021"

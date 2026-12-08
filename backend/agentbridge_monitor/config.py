@@ -24,6 +24,10 @@ DEFAULT_PORT = int(os.environ.get("AGENTBRIDGE_MONITOR_PORT", "8765"))
 
 CONFIG_VERSION = 1
 
+# Upper bound for a single rendered log/stream field. A bridge log line can carry
+# a whole tool result, so the reader keeps a bounded excerpt instead.
+MAX_FIELD_CHARS = 12000
+
 
 def _home() -> Path:
     return Path(os.environ.get("USERPROFILE") or Path.home())

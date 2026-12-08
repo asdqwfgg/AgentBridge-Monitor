@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import tempfile
@@ -75,6 +76,37 @@ class ConfigTests(unittest.TestCase):
         finally:
             for key in ("CODEX_HOME", "DSH_HOME", "AGENTBRIDGE_HOME"):
                 os.environ.pop(key, None)
+
+
+class LogsTests(unittest.TestCase):
+    """The NDJSON reader must survive real bridge lines, including long fields."""
+
+    def test_ndjson_entries_are_parsed_and_bounded(self):
+        from agentbridge_monitor import logs
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "task-abc.1.jsonl"
+            long_text = "x" * (config.MAX_FIELD_CHARS + 500)
+            lines = [
+                '{"type":"session","sessionId":"s-1","cwd":"C:/ws"}',
+                '{"type":"status","phase":"run","turn":2}',
+                '{"type":"thinking","text":"planning"}',
+                '{"type":"tool_call","tool":"pwsh","callId":"c1","input":{"cmd":"ls"}}',
+                '{"type":"tool_result","callId":"c1","status":"completed","result":"ok"}',
+                '{"type":"error","error":"boom"}',
+                json.dumps({"type": "text", "text": long_text}),
+            ]
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+            entries = logs.read_task_log({"task_id": "task-abc", "log_paths": {"ndjson": str(path)}})
+
+            self.assertEqual(len(entries), len(lines))
+            self.assertEqual([e["type"] for e in entries][:5], ["session", "status", "thinking", "tool_call", "tool_result"])
+            self.assertEqual(entries[3]["callId"], "c1")
+            self.assertFalse(entries[4]["error"])
+            self.assertTrue(entries[5]["error"])
+            self.assertGreater(len(entries[6]["text"]), config.MAX_FIELD_CHARS)
+            self.assertIn("已截断", entries[6]["text"])
 
 
 class DemoTests(unittest.TestCase):

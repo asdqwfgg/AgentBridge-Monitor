@@ -3,6 +3,22 @@
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/) and the project uses SemVer.
 
+## [2.1.1] — 2026-12-08
+
+Patch release fixing the task timeline endpoint on real bridge data.
+
+### Fixed
+- `GET /api/stream/<task>` answered 500 whenever a bridge NDJSON execution log was
+  present: the log reader referenced a `MAX_FIELD_CHARS` constant that never
+  existed. The cap is now defined (`config.MAX_FIELD_CHARS = 12000`) and applied
+  to every rendered field.
+- Added a regression test that parses real NDJSON log lines, including an
+  over-long field, so the reader can no longer fail silently.
+
+### Notes
+- No data-model, config-schema or UI changes. Portable ZIP and NSIS installer are
+  rebuilt for this version; the v2.1.0 binaries are superseded.
+
 ## [2.1.0] — 2026-12-08
 
 First public release.
