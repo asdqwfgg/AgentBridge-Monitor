@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Python data service
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install runtime deps
+        run: python -m pip install -r backend/requirements.txt
+      - name: Unit tests
+        run: python -m unittest discover -s tests/python -v
+      - name: Byte-compile backend
+        run: python -m compileall -q backend/agentbridge_monitor backend/run_backend.py
+
+  desktop:
+    name: Desktop (Rust + frontend)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install npm deps
+        run: npm ci
+      - name: Frontend syntax
+        run: node --check src/app.js
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Placeholder sidecar for cargo check
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force src-tauri/binaries/agentbridge-backend | Out-Null
+          if (-not (Test-Path src-tauri/binaries/agentbridge-backend/agentbridge-backend.exe)) {
+            Set-Content -Path src-tauri/binaries/agentbridge-backend/agentbridge-backend.exe -Value "" -Encoding Byte
+          }
+      - name: Cargo check
+        run: cargo check --manifest-path src-tauri/Cargo.toml --locked
+      - name: Build backend sidecar
+        shell: pwsh
+        run: |
+          python -m pip install pyinstaller zstandard
+          ./backend/build_backend.ps1 -Python python
+      - name: Tauri build (no bundle)
+        run: npm run tauri build -- --no-bundle

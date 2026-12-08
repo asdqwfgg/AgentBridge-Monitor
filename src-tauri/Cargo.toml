@@ -1,0 +1,27 @@
+[package]
+name = "agentbridge-monitor"
+version = "2.1.0"
+description = "Local-first read-only observer for Codex x DeepSeek collaboration"
+authors = ["AgentBridge Monitor contributors"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/asdqwfgg/AgentBridge-Monitor"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+uuid = { version = "1", features = ["v4"] }
+rfd = "0.15"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

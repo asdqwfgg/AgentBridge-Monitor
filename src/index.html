@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>AgentBridge Monitor</title>
+<link rel="icon" href="icon.png" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <div id="chrome">
+  <header id="topbar">
+    <div class="brand">
+      <img src="icon.png" alt="" class="brand-icon" />
+      <div class="brand-text">
+        <strong data-i18n="app.title">AgentBridge Monitor</strong>
+        <span data-i18n="app.subtitle">Coding Agent 协作观察器</span>
+      </div>
+    </div>
+
+    <div class="top-status" id="connPill">
+      <span class="dot" id="connDot"></span>
+      <span id="connText">正在连接…</span>
+    </div>
+
+    <div class="top-metrics">
+      <div class="metric"><span class="m-label" data-i18n="metrics.running">运行中</span><span class="m-value" id="mRunning">—</span></div>
+      <div class="metric" id="mCostWrap"><span class="m-label" data-i18n="metrics.today">今日估算</span><span class="m-value" id="mCost">—</span></div>
+      <div class="metric" id="mBalanceWrap">
+        <span class="m-label" data-i18n="metrics.balance">余额</span><span class="m-value" id="mBalance">—</span>
+        <span class="m-sub" id="mBalanceAt"></span>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnSearch" title="Ctrl+K">⌕</button>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="btnExport" title="Export">⇩</button>
+        <div class="menu" id="exportMenu" hidden>
+          <button data-export="md" data-i18n="export.md">导出 Markdown</button>
+          <button data-export="json" data-i18n="export.json">导出 JSON</button>
+        </div>
+      </div>
+      <button class="icon-btn" id="btnSettings" title="Settings">⚙</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+  </div>
+
+  <main id="main">
+    <aside id="sidebar">
+      <div class="side-search">
+        <input id="taskSearch" type="search" data-i18n-placeholder="sidebar.search" placeholder="搜索任务、项目、指令…" autocomplete="off" />
+      </div>
+      <div class="side-filters">
+        <button class="chip" data-scope="active" data-i18n="filter.active">活跃</button>
+        <button class="chip on" data-scope="all" data-i18n="filter.all">全部</button>
+        <label class="mini-check"><input type="checkbox" id="chkTests" /> <span data-i18n="filter.tests">测试</span></label>
+      </div>
+      <div id="taskList" class="task-list"></div>
+      <div class="side-foot" id="sideFoot"></div>
+    </aside>
+
+    <div id="splitter" title="Drag"></div>
+
+    <section id="content">
+      <div id="emptyState" class="empty-state">
+        <h2 data-i18n="empty.title">选择左侧任务</h2>
+        <p data-i18n="empty.desc">这里会显示上游指令、执行过程、工具调用与验收。</p>
+      </div>
+
+      <div id="taskView" hidden>
+        <header id="taskHeader">
+          <div class="th-main">
+            <h1 id="taskTitle">—</h1>
+            <div class="th-meta" id="taskMeta"></div>
+          </div>
+          <div class="th-right">
+            <div class="cost-pill" id="taskCost"></div>
+            <button class="icon-btn small" id="btnUsage" data-i18n="cost.button">明细</button>
+            <button class="icon-btn small" id="btnDetails" title="Details">ⓘ</button>
+          </div>
+        </header>
+
+        <div id="streamToolbar">
+          <div class="type-filters" id="typeFilters">
+            <button class="chip on" data-type="all" data-i18n="toolbar.all">全部</button>
+            <button class="chip" data-type="instruction" data-i18n="toolbar.instruction">指令</button>
+            <button class="chip" data-type="assistant" data-i18n="toolbar.execution">执行</button>
+            <button class="chip" data-type="tool" data-i18n="toolbar.tools">工具</button>
+            <button class="chip" data-type="compute" data-i18n="toolbar.compute">计算</button>
+            <button class="chip" data-type="review" data-i18n="toolbar.review">审核</button>
+          </div>
+          <input id="streamSearch" type="search" data-i18n-placeholder="toolbar.search" placeholder="在本任务中搜索…" autocomplete="off" />
+          <button class="btn" id="btnExpandAll" data-i18n="toolbar.expand">展开全部</button>
+          <button class="btn" id="btnCollapseAll" data-i18n="toolbar.collapse">折叠</button>
+          <button class="btn" id="btnLatest" data-i18n="toolbar.latest">↓ 最新</button>
+        </div>
+
+        <div id="stream" class="stream"></div>
+        <button id="newMsgPill" class="new-msg" hidden data-i18n="toolbar.newMessages">有新消息 · 跳到最新</button>
+      </div>
+    </section>
+
+    <aside id="detailsPanel" class="details-panel" hidden>
+      <div class="details-head">
+        <h3 data-i18n="details.title">任务详情</h3>
+        <button class="icon-btn" id="btnCloseDetails">✕</button>
+      </div>
+      <div class="details-body" id="detailsBody"></div>
+    </aside>
+  </main>
+
+  <footer id="statusbar">
+    <span id="statusMode">—</span>
+    <span id="statusSources">—</span>
+    <span class="spacer"></span>
+    <span id="statusIndex"></span>
+    <span id="statusVersion"></span>
+  </footer>
+</div>
+
+<aside id="usageDrawer" class="drawer" hidden>
+  <div class="drawer-head"><h3 data-i18n="cost.title">费用明细</h3><button class="icon-btn" id="btnCloseUsage">✕</button></div>
+  <div class="drawer-body" id="usageBody"></div>
+</aside>
+<div id="drawerMask" class="mask" hidden></div>
+
+<div id="searchModal" class="modal-mask" hidden>
+  <div class="modal search-modal">
+    <div class="modal-head"><h2 data-i18n="search.title">全局搜索</h2><button class="icon-btn" id="btnCloseSearch">✕</button></div>
+    <div class="modal-body">
+      <input id="globalSearchInput" type="search" data-i18n-placeholder="search.placeholder" placeholder="指令、工具、路径、错误、修订…" autocomplete="off" />
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+</div>
+
+<div id="settingsModal" class="modal-mask" hidden>
+  <div class="modal settings-modal">
+    <div class="modal-head"><h2 data-i18n="settings.title">设置</h2><button class="icon-btn" id="btnCloseSettings">✕</button></div>
+    <div class="modal-body" id="settingsBody">
+      <div class="setting-section" data-i18n="settings.appearance">外观</div>
+      <div class="setting-row"><label data-i18n="settings.theme">主题</label>
+        <select id="setTheme"><option value="system" data-i18n="theme.system">跟随系统</option><option value="dark" data-i18n="theme.dark">深色</option><option value="light" data-i18n="theme.light">浅色</option></select></div>
+      <div class="setting-row"><label data-i18n="settings.font">字号</label>
+        <select id="setFont"><option value="13">13px</option><option value="14">14px</option><option value="15">15px</option></select></div>
+      <div class="setting-row"><label data-i18n="settings.language">语言</label>
+        <select id="setLanguage"><option value="zh">简体中文</option><option value="en">English</option></select></div>
+
+      <div class="setting-section" data-i18n="settings.behavior">行为</div>
+      <div class="setting-row"><label data-i18n="settings.autoRefresh">自动刷新</label>
+        <input type="checkbox" id="setAutoRefresh" /><select id="setInterval"><option value="3000">3s</option><option value="5000">5s</option><option value="10000">10s</option></select></div>
+      <div class="setting-row"><label data-i18n="settings.autoFollow">自动跟随最新消息</label><input type="checkbox" id="setAutoFollow" /></div>
+      <div class="setting-row"><label data-i18n="settings.collapseTools">默认折叠工具输出</label><input type="checkbox" id="setCollapseTools" /></div>
+      <div class="setting-row"><label data-i18n="settings.showReasoning">显示已记录的思考</label><input type="checkbox" id="setShowReasoning" /></div>
+      <div class="setting-row"><label data-i18n="settings.showCosts">显示费用</label><input type="checkbox" id="setShowCosts" /></div>
+      <div class="setting-row"><label data-i18n="settings.showHistory">显示历史任务</label><input type="checkbox" id="setShowHistory" /></div>
+      <div class="setting-row"><label data-i18n="settings.showTests">显示系统测试任务</label><input type="checkbox" id="setShowTests" /></div>
+      <div class="setting-row"><label data-i18n="settings.notifications">系统通知</label><input type="checkbox" id="setNotifications" /></div>
+      <div class="setting-row"><label data-i18n="settings.closeToTray">关闭时最小化到托盘</label><input type="checkbox" id="setCloseToTray" /></div>
+
+      <div class="setting-section" data-i18n="settings.sources">数据源</div>
+      <div class="source-grid" id="sourceGrid"></div>
+      <div class="setting-row col"><label>CODEX_HOME</label><input id="setCodexHome" placeholder="%USERPROFILE%\.codex" /></div>
+      <div class="setting-row col"><label>DSH_HOME</label><input id="setDshHome" placeholder="%USERPROFILE%\.dsh" /></div>
+      <div class="setting-row col"><label>AgentBridge</label><input id="setBridgeRoot" placeholder="optional bridge install root" /></div>
+      <div class="setting-row col"><label data-i18n="settings.researchRoots">计算输出目录（每行一个）</label><textarea id="setResearchRoots" rows="2"></textarea></div>
+      <div class="setting-row"><label data-i18n="settings.demo">无数据时使用演示数据</label><input type="checkbox" id="setDemo" /></div>
+      <div class="setting-actions">
+        <button class="btn" id="btnRescan" data-i18n="settings.rescan">重新扫描</button>
+        <button class="btn" id="btnOpenConfig" data-i18n="settings.openConfig">打开配置目录</button>
+        <button class="btn" id="btnResetSettings" data-i18n="settings.reset">恢复默认设置</button>
+      </div>
+
+      <div class="setting-section" data-i18n="settings.privacy">隐私</div>
+      <div class="setting-note" data-i18n="settings.privacyText">只读观察：不创建任务、不审核、不执行 Shell、不修改 goal.md 或生产数据库。不读取 API Key，默认无遥测、无云同步。</div>
+      <div class="path-list" id="pathList"></div>
+      <div class="setting-footer"><span id="appVersion"></span><button class="btn primary" id="btnSaveSettings" data-i18n="settings.done">完成</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="wizard" class="modal-mask" hidden>
+  <div class="modal wizard-modal">
+    <div class="modal-head"><h2 data-i18n="wizard.title">欢迎使用 AgentBridge Monitor</h2></div>
+    <div class="modal-body">
+      <p class="wizard-text" id="wizardText"></p>
+      <div class="source-grid" id="wizardSources"></div>
+      <div class="setting-row"><label data-i18n="wizard.language">语言</label>
+        <select id="wizardLanguage"><option value="zh">简体中文</option><option value="en">English</option></select></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="btnWizardDemo" data-i18n="wizard.demo">使用演示数据</button>
+      <button class="btn primary" id="btnWizardDone" data-i18n="wizard.done">进入主界面</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

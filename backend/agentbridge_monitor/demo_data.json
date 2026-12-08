@@ -1,0 +1,205 @@
+{
+  "notice": "Synthetic demonstration data. No real session, account or research data is included.",
+  "entries": [
+    {
+      "id": "demo:task-alpha",
+      "kind": "task",
+      "task_ids": ["demo-task-alpha"],
+      "title": "Add CSV export to the report generator",
+      "project": "demo-analytics",
+      "stage": "feature",
+      "status": "ACCEPTED",
+      "status_label": "已验收",
+      "revision": 2,
+      "attempts": 2,
+      "created_ms": 1796600000000,
+      "updated_ms": 1796607200000,
+      "runtime_s": 7200,
+      "runtime_verified": true,
+      "codex_linked": true,
+      "session_linked": true,
+      "is_test": false,
+      "pids": [],
+      "demo": true
+    },
+    {
+      "id": "demo:task-beta",
+      "kind": "task",
+      "task_ids": ["demo-task-beta"],
+      "title": "Investigate flaky cache invalidation test",
+      "project": "demo-analytics",
+      "stage": "debug",
+      "status": "RUNNING",
+      "status_label": "运行中",
+      "revision": 1,
+      "attempts": 1,
+      "created_ms": 1796610000000,
+      "updated_ms": 1796610300000,
+      "runtime_s": 300,
+      "runtime_verified": true,
+      "codex_linked": true,
+      "session_linked": true,
+      "is_test": false,
+      "pids": [],
+      "demo": true
+    }
+  ],
+  "streams": {
+    "demo:task-alpha": {
+      "task_id": "demo:task-alpha",
+      "session_id": "demo-session-alpha",
+      "status": "ACCEPTED",
+      "owner": "demo",
+      "revision": 2,
+      "codex_linked": true,
+      "standalone": false,
+      "demo": true,
+      "title": "Add CSV export to the report generator",
+      "project": "demo-analytics",
+      "cost": {"cny": 0.42, "requests": 18, "complete": true, "demo": true},
+      "revisions": [
+        {
+          "revision": 1,
+          "instruction": {
+            "kind": "codex_instruction",
+            "revision": 1,
+            "at": 1796600000000,
+            "text": "Add a CSV export action to the report generator.\n\nRequirements:\n- `reports/export.py` exposes `export_csv(rows, path)`.\n- The CLI flag `--csv PATH` writes the same rows as the PDF export.\n- Keep the existing JSON export untouched.\n\nDo not modify the data model.",
+            "source": "demo: submit_task objective",
+            "stage": "feature",
+            "project_id": "demo-analytics",
+            "acceptance_checks": [
+              "`python -m pytest tests/test_export.py` exits 0",
+              "CSV header matches the JSON keys",
+              "No changes outside reports/ and tests/"
+            ],
+            "allowed_write_paths": ["/home/demo/demo-analytics/reports", "/home/demo/demo-analytics/tests"],
+            "readonly_paths": ["/home/demo/demo-analytics/data"],
+            "working_directory": "/home/demo/demo-analytics",
+            "codex_session": "demo-codex-thread-1",
+            "context": "User asked for a machine-readable export for the weekly report.",
+            "analysis": "The report generator already serializes rows to JSON; CSV should reuse that row builder."
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "revision": 1,
+              "turn": 1,
+              "source": "dsh-session",
+              "status": "已记录",
+              "cost": {"cny": 0.17, "requests": 8, "models": ["deepseek-flash"], "priced": true},
+              "tokens": {"cache_hit": 48210, "cache_miss": 3210, "output": 1840},
+              "items": [
+                {"kind": "assistant", "at": 1796600020000, "text": "I'll inspect the existing export path and the CLI entry point first."},
+                {"kind": "tool", "at": 1796600030000, "callId": "demo-call-1", "name": "read", "args": "{\"file_path\": \"/home/demo/demo-analytics/reports/export.py\"}", "result": "<file>\n... row builder ...\n</file>", "error": false, "result_at": 1796600030500},
+                {"kind": "tool", "at": 1796600040000, "callId": "demo-call-2", "name": "edit", "args": "{\"file_path\": \"/home/demo/demo-analytics/reports/export.py\"}", "result": "Updated export.py: added export_csv()", "error": false, "result_at": 1796600040400},
+                {"kind": "tool", "at": 1796600050000, "callId": "demo-call-3", "name": "pwsh", "args": "{\"command\": \"python -m pytest tests/test_export.py -q\"}", "result": "2 passed in 0.41s\nExit code: 0", "error": false, "result_at": 1796600059000},
+                {"kind": "final", "at": 1796600060000, "text": "Added export_csv and the --csv CLI flag. Tests pass. Note: the PDF header ordering differs from JSON; CSV follows JSON keys as requested.", "reason": "completed"}
+              ]
+            }
+          ],
+          "review": {
+            "kind": "review",
+            "at": 1796600100000,
+            "decision": "NEEDS_FIX",
+            "reviewer": "codex",
+            "findings": "Tests pass, but the CLI flag is not added to the help text and the new function has no type hints. Please add both and keep the diff inside reports/.",
+            "source_session": "demo-codex-thread-1"
+          }
+        },
+        {
+          "revision": 2,
+          "instruction": {
+            "kind": "codex_instruction",
+            "revision": 2,
+            "at": 1796600200000,
+            "text": "Fix both review points:\n1. Register `--csv PATH` in the CLI parser help output.\n2. Add type hints to `export_csv`.\nKeep everything else unchanged.",
+            "source": "demo: instruction_history (revision)",
+            "stage": "feature",
+            "project_id": "demo-analytics",
+            "acceptance_checks": ["`--help` lists --csv", "mypy-compatible annotations", "pytest exits 0"],
+            "allowed_write_paths": ["/home/demo/demo-analytics/reports"],
+            "readonly_paths": [],
+            "working_directory": "/home/demo/demo-analytics",
+            "codex_session": "demo-codex-thread-1",
+            "resume": true
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "revision": 2,
+              "turn": 2,
+              "source": "dsh-session",
+              "status": "已记录",
+              "cost": {"cny": 0.25, "requests": 10, "models": ["deepseek-flash"], "priced": true},
+              "tokens": {"cache_hit": 61200, "cache_miss": 4410, "output": 2210},
+              "items": [
+                {"kind": "assistant", "at": 1796600220000, "text": "Applying the two review fixes only."},
+                {"kind": "tool", "at": 1796600230000, "callId": "demo-call-4", "name": "edit", "args": "{\"file_path\": \"/home/demo/demo-analytics/reports/cli.py\"}", "result": "Updated cli.py", "error": false, "result_at": 1796600230400},
+                {"kind": "tool", "at": 1796600240000, "callId": "demo-call-5", "name": "pwsh", "args": "{\"command\": \"python -m pytest -q\"}", "result": "14 passed in 1.2s\nExit code: 0", "error": false, "result_at": 1796600252000},
+                {"kind": "final", "at": 1796600260000, "text": "Registered --csv in the CLI help and added type hints. Full test suite passes.", "reason": "completed"}
+              ]
+            }
+          ],
+          "review": {
+            "kind": "review",
+            "at": 1796600300000,
+            "decision": "ACCEPTED",
+            "reviewer": "codex",
+            "findings": "Both review points addressed; diff is limited to reports/. Accepted.",
+            "source_session": "demo-codex-thread-1"
+          }
+        }
+      ]
+    },
+    "demo:task-beta": {
+      "task_id": "demo:task-beta",
+      "session_id": "demo-session-beta",
+      "status": "RUNNING",
+      "owner": "demo",
+      "revision": 1,
+      "codex_linked": true,
+      "standalone": false,
+      "demo": true,
+      "title": "Investigate flaky cache invalidation test",
+      "project": "demo-analytics",
+      "cost": {"cny": 0.08, "requests": 4, "complete": true, "demo": true},
+      "revisions": [
+        {
+          "revision": 1,
+          "instruction": {
+            "kind": "codex_instruction",
+            "revision": 1,
+            "at": 1796610000000,
+            "text": "Find why tests/test_cache.py::test_invalidate is intermittent. Reproduce it, identify the root cause, and propose a minimal fix. Read-only until the cause is confirmed.",
+            "source": "demo: submit_task objective",
+            "stage": "debug",
+            "project_id": "demo-analytics",
+            "acceptance_checks": ["Root cause explained", "Reproduction command included"],
+            "allowed_write_paths": [],
+            "readonly_paths": ["/home/demo/demo-analytics/src"],
+            "working_directory": "/home/demo/demo-analytics",
+            "codex_session": "demo-codex-thread-2"
+          },
+          "attempts": [
+            {
+              "attempt": 1,
+              "revision": 1,
+              "turn": 1,
+              "source": "dsh-session",
+              "status": "已记录",
+              "cost": {"cny": 0.08, "requests": 4, "models": ["deepseek-flash"], "priced": true},
+              "tokens": {"cache_hit": 18400, "cache_miss": 1200, "output": 640},
+              "items": [
+                {"kind": "assistant", "at": 1796610010000, "text": "Reproducing the failure with a fixed seed first."},
+                {"kind": "tool", "at": 1796610020000, "callId": "demo-call-6", "name": "pwsh", "args": "{\"command\": \"python -m pytest tests/test_cache.py::test_invalidate -q --count=20\"}", "result": "18 passed, 2 failed\nExit code: 1", "error": true, "result_at": 1796610035000},
+                {"kind": "assistant", "at": 1796610040000, "text": "The failure correlates with a time.monotonic() boundary in the TTL check. I'm narrowing it down before proposing a change."}
+              ]
+            }
+          ],
+          "review": null
+        }
+      ]
+    }
+  }
+}
