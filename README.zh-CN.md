@@ -13,6 +13,14 @@ API 估算费用。
 
 ![指令与执行](docs/screenshots/main-instruction.png)
 
+| 工具调用与返回合并 | 验收与修订链 |
+|---|---|
+| ![工具调用](docs/screenshots/tool-call.png) | ![验收](docs/screenshots/review.png) |
+| **本地搜索** | **数据源与隐私设置** |
+| ![搜索](docs/screenshots/search.png) | ![设置](docs/screenshots/settings.png) |
+
+所有截图均使用内置合成演示数据。
+
 ## 为什么需要它
 
 Coding Agent 正在变成"一个模型监督、另一个模型执行"的协作形态（例如 Codex 委派
@@ -52,7 +60,7 @@ DeepSeek 执行）。现有界面只展示碎片：监督方看到 task_id，执
 
 从 [Releases](https://github.com/asdqwfgg/AgentBridge-Monitor/releases) 下载：
 
-* `AgentBridge-Monitor_*_x64-setup.exe` — Windows 10/11 x64 安装器；
+* `AgentBridge-Monitor_*_x64-setup.exe` — Windows 10/11 x64 安装器（当前用户安装，无需管理员权限）；
 * `AgentBridge-Monitor_*_x64-portable.zip` — 解压即用。
 
 安装器会检测 WebView2 运行时并在缺失时提示安装。Python 数据层已打包，**目标机器不需要

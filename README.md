@@ -15,6 +15,14 @@ never writes to an agent's database.
 
 ![Instruction and execution](docs/screenshots/main-instruction.png)
 
+| Tool call merged with its result | Review and revision chain |
+|---|---|
+| ![Tool call](docs/screenshots/tool-call.png) | ![Review](docs/screenshots/review.png) |
+| **Local search** | **Data sources and privacy settings** |
+| ![Search](docs/screenshots/search.png) | ![Settings](docs/screenshots/settings.png) |
+
+All screenshots use the bundled synthetic demo data.
+
 ## Why it exists
 
 Coding agents are increasingly supervised by one model and executed by another
@@ -59,7 +67,7 @@ Download the latest release from the
 [Releases page](https://github.com/asdqwfgg/AgentBridge-Monitor/releases):
 
 * `AgentBridge-Monitor_*_x64-setup.exe` — Windows 10/11 x64 installer
-  (install current user or all users, no admin required for current-user).
+  (per-user install; no admin rights required).
 * `AgentBridge-Monitor_*_x64-portable.zip` — unpack and run; no installer.
 
 The installer checks for the Microsoft WebView2 runtime and offers to install it

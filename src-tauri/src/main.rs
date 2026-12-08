@@ -321,6 +321,14 @@ async fn save_export(suggested_name: String, content: String) -> Result<Option<S
 }
 
 #[tauri::command]
+fn quit_app(app: tauri::AppHandle) {
+    if let Some(backend) = app.try_state::<Backend>() {
+        shutdown_backend(&backend);
+    }
+    app.exit(0);
+}
+
+#[tauri::command]
 fn open_config_dir() -> Result<(), String> {
     let dir = app_data_dir();
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -377,7 +385,8 @@ fn main() {
             set_notifications_enabled,
             notify_task,
             save_export,
-            open_config_dir
+            open_config_dir,
+            quit_app
         ])
         .setup(|app| {
             let handle = app.app_handle().clone();

@@ -94,6 +94,7 @@ const I18N = {
     "settings.privacy": "隐私",
     "settings.privacyText": "只读观察：不创建任务、不审核、不执行 Shell、不修改 goal.md 或生产数据库。不读取 API Key，默认无遥测、无云同步。",
     "settings.done": "完成",
+    "settings.quit": "退出应用",
     "theme.system": "跟随系统",
     "theme.dark": "深色",
     "theme.light": "浅色",
@@ -249,6 +250,7 @@ const I18N = {
     "settings.privacy": "Privacy",
     "settings.privacyText": "Read-only observer: no task creation, no review, no shell, no changes to goal.md or the production database. API keys are never read; no telemetry, no cloud sync.",
     "settings.done": "Done",
+    "settings.quit": "Quit",
     "theme.system": "System",
     "theme.dark": "Dark",
     "theme.light": "Light",
@@ -1445,6 +1447,7 @@ function bindUi() {
   $("#btnRescan").addEventListener("click", rescan);
   $("#btnOpenConfig").addEventListener("click", () => invoke("open_config_dir").catch(() => {}));
   $("#btnResetSettings").addEventListener("click", resetSettings);
+  $("#btnQuitApp").addEventListener("click", () => invoke("quit_app").catch(() => window.close()));
   $("#btnSearch").addEventListener("click", openSearch);
   $("#btnCloseSearch").addEventListener("click", closeSearch);
   $("#globalSearchInput").addEventListener("input", () => { clearTimeout(S.searchTimer); S.searchTimer = setTimeout(runSearch, 350); });
